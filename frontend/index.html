@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>
+        LEAD Dashboard
+    </title>
+
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <h2>LEAD Dashboard</h2>
+
+        <button class="nav-btn active"
+                data-view="overview-view">
+
+            Descripción general
+
+        </button>
+
+        <button class="nav-btn"
+                data-view="building-view">
+
+            Buildings Individual
+
+        </button>
+        <button class="nav-btn"
+                data-view="insights-view">
+
+            Buildings General
+
+        </button>
+        <button class="nav-btn"
+                data-view="anomaly-view">
+
+            Análisis de anomalías
+
+        </button>
+
+        <button class="nav-btn"
+                data-view="temporal-view">
+
+            Comportamiento diario
+
+        </button>
+        <button class="nav-btn"
+                data-view="conclusions-view">
+
+            Conclusiones
+
+        </button>
+    </aside>
+
+    <!-- MAIN -->
+
+    <main class="main-content">
+
+        <!-- OVERVIEW -->
+
+        <section id="overview-view"
+                 class="view active-view">
+
+            <h1>Descripción general del dataset</h1>
+
+            <div class="overview-cards">
+
+                <div class="card">
+
+                    <h3>Número de registros</h3>
+
+                    <p id="total-rows"></p>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>Total de columnas</h3>
+
+                    <p id="total-columns"></p>
+
+                </div>
+
+            </div>
+
+            <div id="column-groups"></div>
+
+        </section>
+        
+        <section id="insights-view"
+         class="view">
+
+            <h1> Buildings General </h1>
+
+            <div class="chart">
+
+                <h2>
+                    Consumo promedio por tipo de edificio 
+                </h2>
+
+                <svg id="consumption-chart"></svg>
+
+            </div>
+
+            <div class="chart">
+
+                <h2>
+                    Total de anomalías por tipo de edificio 
+                </h2>
+
+                <svg id="anomaly-chart"></svg>
+
+            </div>
+
+            <div class="chart">
+
+                <h2>
+                    Construcciones con la mayor cantidad de anomalías
+                </h2>
+
+                <div id="top-buildings"></div>
+
+            </div>
+
+        </section>
+
+        <!-- BUILDING ANALYSIS -->
+
+        <section id="building-view"
+                 class="view">
+
+            <h1>Análisis Individual del consumo energético</h1>
+
+            <div class="controls">
+
+                <div>
+
+                    <label>Building</label>
+
+                    <select id="building-select"></select>
+
+                </div>
+
+            </div>
+
+            <div class="metadata">
+
+                <p>
+                    <strong>Uso principal:</strong>
+                    <span id="primary-use"></span>
+                </p>
+
+                <p>
+                    <strong>Anomalías registradas:</strong>
+                    <span id="anomaly-count"></span>
+                </p>
+
+            </div>
+
+            <div class="chart">
+
+                <h2>Consumption Timeline</h2>
+
+                <svg id="line-chart"></svg>
+
+            </div>
+
+            <div class="chart">
+
+                <h2>Yearly Heatmap</h2>
+
+                <svg id="heatmap"></svg>
+
+            </div>
+
+        </section>
+        <!-- análisis de anomalías -->
+        <section id="anomaly-view"
+                class="view">
+
+            <h1>Análisis de anomalías</h1>
+
+            <!-- KPI -->
+
+            <div class="kpi-container">
+
+                <div class="kpi-card">
+
+                    <h3>Total de anomalías</h3>
+
+                    <p id="kpi-anomalies"></p>
+
+                </div>
+
+                <div class="kpi-card">
+
+                    <h3>Porcentaje de anomalías</h3>
+
+                    <p id="kpi-ratio"></p>
+
+                </div>
+
+            </div>
+
+            <!-- HEATMAP -->
+
+            <div class="chart">
+
+                <h2>
+                    Heatmap Temporal de anomalías
+                </h2>
+
+                <svg id="anomaly-heatmap"></svg>
+
+            </div>
+
+            <!-- DISTRIBUTION -->
+
+            <div class="chart">
+
+                <h2>
+                    Distribución de anomalías vs log(consumo)
+                </h2>
+
+                <svg id="distribution-chart"></svg>
+
+            </div>
+
+        </section>
+        <section id="temporal-view"
+                class="view">
+
+            <h1>Comportamiento Diario</h1>
+
+            <div class="controls">
+
+                <label>Building</label>
+
+                <select id="temporal-building-select">
+                </select>
+
+            </div>
+
+            <div class="chart">
+
+                <h2>
+                    Heatmap de anomalías de todo el año
+                </h2>
+
+                <svg id="calendar-heatmap">
+                </svg>
+
+            </div>
+
+            <div class="chart">
+
+                <h2>
+                    Consumo del día
+                </h2>
+
+                <svg id="daily-chart">
+                </svg>
+
+            </div>
+
+        </section>
+        <section id="conclusions-view"
+                class="view"
+                style="display:none;">
+
+            <div class="conclusions-container">
+
+                <h1>
+                    Conclusiones
+                </h1>
+
+                <div class="conclusion-card">
+
+                    <h2>
+                        El principal indicador para la detección de anomalías es el consumo de energía
+                    </h2>
+
+                    <p>
+                        Aproximadamente el 45% de todas las anomalías detectadas se dan cuando 
+                        el valor log(meter_reading) es cercano a 0. Por otro lado, siempre que se tiene 
+                        un valor muy bajo de log(meter_reading), encontraremos una anomalía. 
+                        <!-- <strong>
+                            log(meter_reading) ≈ 0
+                        </strong>. -->
+                    </p>
+
+                </div>
+
+                <div class="conclusion-card">
+
+                    <h2>
+                        Comportamiento casi periódico en el consumo energético de los edificios. 
+                    </h2>
+
+                    <p>
+                        Los edificios muestran cierta periodicidad  diaria y estacional. 
+                    Edificios educativos y de oficinas mostraron patrones altamente periódicos, 
+                    mientras que los edificios de atención médica 
+                    mantuvieron una actividad más estable a lo largo del año.
+                    </p>
+
+                </div>
+
+                <div class="conclusion-card">
+
+                    <h2>
+                        Concentración de anomalías. 
+                    </h2>
+
+                    <p>
+                        Casi la mitad de todas las anomalías detectadas se asociaron con valores 
+                        de consumo de energía extremadamente bajos, lo que sugiere que la inactividad
+                         anormal o las caídas repentinas de la demanda pueden desempeñar un papel 
+                         importante en la generación de anomalías. 
+                    </p>
+
+                </div>
+
+                <div class="conclusion-card">
+
+                    <h2>
+                        Anomalías fuera de valores extremos
+                    </h2>
+
+                    <p>
+                        Luego de una inspección del comportamiento diario a través
+                          de mapas de calor del calendario y gráficos de consumo diario, 
+                          se identificó que también existen anomalías en puntos constantes, 
+                          no necesariamente aparecen en picos altos o bajos. Ejemplo: Building 1319.  
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+    </main>
+
+</div>
+
+<script src="metadata.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
